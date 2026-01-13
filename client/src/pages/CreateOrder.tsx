@@ -44,7 +44,8 @@ export default function CreateOrder() {
 
   // tRPC mutations
   const createOrderMutation = trpc.orders.create.useMutation();
-  const createCheckout = trpc.stripe.createCheckoutSession.useMutation();
+  const createPayPalCheckout = trpc.paypal.createCheckoutSession.useMutation();
+  const createStripeCheckout = trpc.stripe.createCheckoutSession.useMutation();
 
   // Geocode addresses (simplified - in production use Google Maps Geocoding API)
   const geocodeAddress = async (address: string): Promise<{ lat: number; lon: number } | null> => {
@@ -202,16 +203,16 @@ export default function CreateOrder() {
         orderNumber: orderResult.orderNumber,
       });
 
-      // Create Stripe checkout session
-      const checkoutResult = await createCheckout.mutateAsync({
+      // Create PayPal checkout session (primary payment method)
+      const checkoutResult = await createPayPalCheckout.mutateAsync({
         orderId: createdOrder.id,
       });
 
-      // Open Stripe checkout in new tab
+      // Open PayPal checkout in new tab
       window.open(checkoutResult.url, "_blank");
       
       toast.info("Payment page opened", {
-        description: "Complete your payment to confirm the order",
+        description: "Complete your PayPal payment to confirm the order",
       });
 
       // Redirect to orders page

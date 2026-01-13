@@ -6,6 +6,7 @@ import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { overtureRouter } from "./overtureRouter";
 import { stripeRouter } from "./stripeRouter";
+import { paypalRouter } from "./paypalRouter";
 import * as db from "./db";
 import { nanoid } from "nanoid";
 
@@ -575,6 +576,11 @@ export const appRouter = router({
   // STRIPE PAYMENTS
   // ============================================================================
   stripe: stripeRouter,
+
+  // ============================================================================
+  // PAYPAL PAYMENTS
+  // ============================================================================
+  paypal: paypalRouter,
 });
 
 export type AppRouter = typeof appRouter;
