@@ -22,6 +22,20 @@
       "when": 1768344264504,
       "tag": "0002_dapper_martin_li",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1768344713922,
+      "tag": "0003_sweet_thena",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1768344828425,
+      "tag": "0004_hot_master_mold",
+      "breakpoints": true
     }
   ]
 }

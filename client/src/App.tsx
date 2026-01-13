@@ -13,6 +13,7 @@ import TrackOrder from "./pages/TrackOrder";
 import DriverDashboard from "./pages/DriverDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import DriverProfile from "./pages/DriverProfile";
+import PaymentHistory from "./pages/PaymentHistory";
 
 function Router() {
   return (
@@ -26,6 +27,7 @@ function Router() {
       <Route path={"/driver"} component={DriverDashboard} />
       <Route path={"/driver/profile"} component={DriverProfile} />
       <Route path={"/admin"} component={AdminDashboard} />
+      <Route path={"/payments"} component={PaymentHistory} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

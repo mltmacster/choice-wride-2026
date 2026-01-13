@@ -11,6 +11,9 @@ import { AlertCircle, ArrowLeft, MapPin, Package, TruckIcon } from "lucide-react
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
+import { loadStripe } from "@stripe/stripe-js";
+
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY);
 
 export default function CreateOrder() {
   const { user, isAuthenticated, loading } = useAuth();
@@ -40,15 +43,8 @@ export default function CreateOrder() {
   const utils = trpc.useUtils();
 
   // tRPC mutations
-  const createOrderMutation = trpc.orders.create.useMutation({
-    onSuccess: (data) => {
-      toast.success("Order created successfully!");
-      setLocation(`/track/${data.orderNumber}`);
-    },
-    onError: (error) => {
-      toast.error(error.message || "Failed to create order");
-    },
-  });
+  const createOrderMutation = trpc.orders.create.useMutation();
+  const createCheckout = trpc.stripe.createCheckoutSession.useMutation();
 
   // Geocode addresses (simplified - in production use Google Maps Geocoding API)
   const geocodeAddress = async (address: string): Promise<{ lat: number; lon: number } | null> => {
@@ -177,25 +173,55 @@ export default function CreateOrder() {
       return;
     }
 
-    await createOrderMutation.mutateAsync({
-      pickupAddress,
-      pickupLatitude: pickupLat.toString(),
-      pickupLongitude: pickupLon.toString(),
-      pickupContactName: user?.name || undefined,
-      pickupContactPhone: undefined,
-      deliveryAddress,
-      deliveryLatitude: deliveryLat.toString(),
-      deliveryLongitude: deliveryLon.toString(),
-      deliveryContactName: "",
-      deliveryContactPhone: "",
-      packageDescription,
-      packageWeight: packageWeight || undefined,
-      packageSize: packageType,
-      deliveryFee: estimatedFee?.toFixed(2) || "0.00",
-      distance: distance?.toFixed(2) || undefined,
-      estimatedDuration: estimatedTime || undefined,
-      specialInstructions,
-    });
+    try {
+      // Create order first
+      const orderResult = await createOrderMutation.mutateAsync({
+        pickupAddress,
+        pickupLatitude: pickupLat.toString(),
+        pickupLongitude: pickupLon.toString(),
+        pickupContactName: user?.name || undefined,
+        pickupContactPhone: undefined,
+        deliveryAddress,
+        deliveryLatitude: deliveryLat.toString(),
+        deliveryLongitude: deliveryLon.toString(),
+        deliveryContactName: "",
+        deliveryContactPhone: "",
+        packageDescription,
+        packageWeight: packageWeight || undefined,
+        packageSize: packageType,
+        deliveryFee: estimatedFee?.toFixed(2) || "0.00",
+        distance: distance?.toFixed(2) || undefined,
+        estimatedDuration: estimatedTime || undefined,
+        specialInstructions,
+      });
+
+      toast.success("Order created! Redirecting to payment...");
+
+      // Get order ID from the created order
+      const createdOrder = await utils.client.orders.getByOrderNumber.query({
+        orderNumber: orderResult.orderNumber,
+      });
+
+      // Create Stripe checkout session
+      const checkoutResult = await createCheckout.mutateAsync({
+        orderId: createdOrder.id,
+      });
+
+      // Open Stripe checkout in new tab
+      window.open(checkoutResult.url, "_blank");
+      
+      toast.info("Payment page opened", {
+        description: "Complete your payment to confirm the order",
+      });
+
+      // Redirect to orders page
+      setTimeout(() => {
+        setLocation("/orders");
+      }, 2000);
+    } catch (error: any) {
+      console.error("Order creation error:", error);
+      toast.error(error.message || "Failed to create order");
+    }
   };
 
   if (loading) {

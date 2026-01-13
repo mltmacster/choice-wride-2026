@@ -10,7 +10,8 @@ export const users = mysqlTable("users", {
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["customer", "driver", "admin"]).default("customer").notNull(),
+  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  stripeCustomerId: varchar("stripeCustomerId", { length: 255 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -194,6 +195,8 @@ export const payments = mysqlTable("payments", {
     "refunded"
   ]).default("pending").notNull(),
   transactionId: varchar("transactionId", { length: 100 }),
+  stripePaymentIntentId: varchar("stripePaymentIntentId", { length: 255 }),
+  stripeSessionId: varchar("stripeSessionId", { length: 255 }),
   driverPayout: decimal("driverPayout", { precision: 10, scale: 2 }),
   platformFee: decimal("platformFee", { precision: 10, scale: 2 }),
   payoutStatus: mysqlEnum("payoutStatus", [

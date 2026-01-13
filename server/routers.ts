@@ -5,6 +5,7 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { overtureRouter } from "./overtureRouter";
+import { stripeRouter } from "./stripeRouter";
 import * as db from "./db";
 import { nanoid } from "nanoid";
 
@@ -569,6 +570,11 @@ export const appRouter = router({
   // OVERTURE MAPS & GEOSPATIAL
   // ============================================================================
   overture: overtureRouter,
+
+  // ============================================================================
+  // STRIPE PAYMENTS
+  // ============================================================================
+  stripe: stripeRouter,
 });
 
 export type AppRouter = typeof appRouter;
