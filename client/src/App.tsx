@@ -5,6 +5,8 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import CreateOrder from "./pages/CreateOrder";
+import MapView from "./pages/MapView";
 import Dashboard from "./pages/Dashboard";
 import MyOrders from "./pages/MyOrders";
 import TrackOrder from "./pages/TrackOrder";
@@ -16,7 +18,9 @@ function Router() {
   return (
     <Switch>
       <Route path={"/"} component={Home} />
-      <Route path={"/dashboard"} component={Dashboard} />
+      <Route path="/create-order" component={CreateOrder} />
+      <Route path="/map" component={MapView} />
+       <Route path="/dashboard" component={Dashboard} />
       <Route path={"/orders"} component={MyOrders} />
       <Route path={"/track/:orderNumber"} component={TrackOrder} />
       <Route path={"/driver"} component={DriverDashboard} />

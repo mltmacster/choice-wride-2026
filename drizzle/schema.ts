@@ -52,7 +52,7 @@ export const orders = mysqlTable("orders", {
   id: int("id").autoincrement().primaryKey(),
   customerId: int("customerId").notNull().references(() => users.id),
   driverId: int("driverId").references(() => drivers.id),
-  orderNumber: varchar("orderNumber", { length: 20 }).notNull().unique(),
+  orderNumber: varchar("orderNumber", { length: 32 }).notNull().unique(),
   status: mysqlEnum("status", [
     "pending",
     "assigned",
