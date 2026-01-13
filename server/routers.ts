@@ -3,7 +3,8 @@ import { z } from "zod";
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { overtureRouter } from "./overtureRouter";
 import * as db from "./db";
 import { nanoid } from "nanoid";
 
@@ -563,6 +564,11 @@ export const appRouter = router({
         return db.getDriverPerformanceStats(input.driverId);
       }),
   }),
+
+  // ============================================================================
+  // OVERTURE MAPS & GEOSPATIAL
+  // ============================================================================
+  overture: overtureRouter,
 });
 
 export type AppRouter = typeof appRouter;
