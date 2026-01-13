@@ -7,6 +7,7 @@ import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { overtureRouter } from "./overtureRouter";
 import { stripeRouter } from "./stripeRouter";
 import { paypalRouter } from "./paypalRouter";
+import { analyticsRouter } from "./analyticsRouter";
 import * as db from "./db";
 import { nanoid } from "nanoid";
 
@@ -548,24 +549,7 @@ export const appRouter = router({
   // ============================================================================
   // ANALYTICS (Admin)
   // ============================================================================
-  analytics: router({
-    // Get delivery statistics
-    deliveryStats: adminProcedure.query(async () => {
-      return db.getDeliveryStats();
-    }),
-
-    // Get revenue statistics
-    revenueStats: adminProcedure.query(async () => {
-      return db.getRevenueStats();
-    }),
-
-    // Get driver performance
-    driverPerformance: adminProcedure
-      .input(z.object({ driverId: z.number() }))
-      .query(async ({ input }) => {
-        return db.getDriverPerformanceStats(input.driverId);
-      }),
-  }),
+  analytics: analyticsRouter,
 
   // ============================================================================
   // OVERTURE MAPS & GEOSPATIAL
